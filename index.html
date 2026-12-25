@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b32"><link rel="manifest" href="manifest.json">
+<title>My AI Virtual Office</title>
+<style>
+:root{--bg:#f3f6f4;--panel:#fff;--ink:#18352e;--muted:#687a73;--green:#1c6b50;--line:#e1e9e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,sans-serif;color:var(--ink)}
+header{background:#173b32;color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+header small{opacity:.8}header h1{margin:6px 0;font-size:23px}header p{margin:0;color:#d7e7df;font-size:13px}
+main{max-width:850px;margin:auto;padding:16px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill{background:#e4f2eb;color:#176244;padding:6px 10px;border-radius:20px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 8px #153b3210}
+.stat strong{display:block;font-size:24px}.stat span,.sub{color:var(--muted);font-size:12px}
+h2{font-size:17px;margin:22px 0 10px}
+.dept{display:flex;gap:11px;align-items:center}.ico{width:40px;height:40px;background:#e9f3ed;border-radius:12px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.dept b{font-size:14px}.dept small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+button{border:0;background:var(--green);color:white;padding:11px 14px;border-radius:11px;font-weight:600;cursor:pointer}
+button.secondary{background:#e7f0eb;color:#18563f}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:white;color:var(--ink);margin:5px 0 10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.task{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.task:last-child{border:0}.task input{width:auto;margin:0}
+nav{display:flex;gap:7px;overflow:auto;margin:12px 0}
+nav button{white-space:nowrap;padding:9px 12px;font-size:12px}
+nav button.active{background:#173b32}
+.section{display:none}.section.active{display:block}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.deptgrid{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body>
+<header><div class="welcome"><div><small>YOUR BUSINESS COMMAND CENTRE</small><h1>My AI Virtual Office</h1><p>එකම තැනකින් ඔබේ ව්‍යාපාරය කළමනාකරණය කරන්න.</p></div><div style="font-size:34px">🏢</div></div></header>
+<main>
+<nav>
+<button class="active" data-tab="home">Dashboard</button><button data-tab="projects">Projects</button><button data-tab="tasks">Tasks</button><button data-tab="team">AI Team</button><button data-tab="notes">Notes</button>
+</nav>
+<section id="home" class="section active">
+<div class="welcome"><div><b>ආයුබෝවන්, CEO 👋</b><div class="sub">අද ඔබේ ව්‍යාපාරයේ තත්ත්වය</div></div><span class="pill">Setup version 0.1</span></div>
+<div class="grid">
+<div class="card stat"><strong id="projectCount">0</strong><span>Projects</span></div>
+<div class="card stat"><strong id="taskCount">0</strong><span>Open tasks</span></div>
+<div class="card stat"><strong id="doneCount">0</strong><span>Completed</span></div>
+<div class="card stat"><strong>6</strong><span>AI departments</span></div>
+</div>
+<div class="card"><b>⚡ Quick actions</b><div class="row" style="margin-top:12px"><button onclick="showTab('projects')">+ New project</button><button class="secondary" onclick="showTab('tasks')">+ Add task</button></div></div>
+<h2>AI Departments</h2><div class="grid deptgrid" id="homeDepts"></div>
+</section>
+<section id="projects" class="section">
+<h2>Business Projects</h2><div class="card"><label>Project name</label><input id="projectName" placeholder="උදා: Handmade Voyager Model"><label>Short description</label><textarea id="projectDesc" rows="2" placeholder="ව්‍යාපෘතියේ අරමුණ"></textarea><button onclick="addProject()">Save project</button></div><div id="projectList"></div>
+</section>
+<section id="tasks" class="section">
+<h2>Task Manager</h2><div class="card"><label>Task</label><input id="taskName" placeholder="කළ යුතු වැඩය"><div class="row"><select id="taskDept"><option>Business Manager</option><option>Legal & Admin</option><option>Market Research</option><option>Finance</option><option>Product Development</option><option>Marketing & Sales</option></select><select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div><button onclick="addTask()">Add task</button></div><div class="card" style="margin-top:12px" id="taskList"></div>
+</section>
+<section id="team" class="section"><h2>AI Employee Directory</h2><p class="sub">මෙම ආරම්භක සංස්කරණයේ භූමිකා සහ වැඩ බෙදාහැරීම සකසා ඇත. සැබෑ AI සම්බන්ධතාව ඊළඟ අදියරේදී එකතු කළ යුතුය.</p><div class="grid deptgrid" id="teamDepts"></div></section>
+<section id="notes" class="section"><h2>Office Notes</h2><div class="card"><textarea id="notesText" rows="7" placeholder="ව්‍යාපාර අදහස්, තීරණ, හමුවීම් සටහන්..."></textarea><button onclick="saveNotes()">Save notes</button><span id="saved" class="sub" style="margin-left:10px"></span></div></section>
+<footer>My AI Virtual Office • Local prototype • Data is saved on this device only</footer>
+</main>
+<script>
+const depts=[
+["🧭","Business Manager","වැඩ සැලසුම්, ප්‍රමුඛතා සහ ව්‍යාපෘති පාලනය"],
+["⚖️","Legal & Admin","නම, ලියාපදිංචි ලේඛන සහ compliance checklist"],
+["📊","Market Research","වෙළඳපොළ, තරඟකරුවන් සහ ඉල්ලුම"],
+["💰","Finance Analyst","වියදම්, මිල, ලාභ සහ අයවැය"],
+["🛠️","Product Development","නිර්මාණ, prototypes සහ නිෂ්පාදනය"],
+["📣","Marketing & Sales","Branding, ප්‍රචාරණය සහ විකුණුම්"]
+];
+let projects=JSON.parse(localStorage.getItem("avo_projects")||"[]");
+let tasks=JSON.parse(localStorage.getItem("avo_tasks")||"[]");
+function save(){localStorage.setItem("avo_projects",JSON.stringify(projects));localStorage.setItem("avo_tasks",JSON.stringify(tasks));render()}
+function deptCards(){return depts.map(d=>`<div class="card dept"><div class="ico">${d[0]}</div><div><b>${d[1]}</b><small>${d[2]}</small></div></div>`).join("")}
+document.getElementById("homeDepts").innerHTML=deptCards();document.getElementById("teamDepts").innerHTML=deptCards();
+function showTab(id){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function addProject(){let n=document.getElementById("projectName").value.trim();if(!n)return alert("Project name එකක් ඇතුළත් කරන්න.");projects.push({name:n,desc:document.getElementById("projectDesc").value});document.getElementById("projectName").value="";document.getElementById("projectDesc").value="";save()}
+function addTask(){let n=document.getElementById("taskName").value.trim();if(!n)return alert("Task එකක් ඇතුළත් කරන්න.");tasks.push({name:n,dept:document.getElementById("taskDept").value,priority:document.getElementById("taskPriority").value,done:false});document.getElementById("taskName").value="";save()}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save()}
+function render(){document.getElementById("projectCount").textContent=projects.length;document.getElementById("taskCount").textContent=tasks.filter(t=>!t.done).length;document.getElementById("doneCount").textContent=tasks.filter(t=>t.done).length;
+document.getElementById("projectList").innerHTML=projects.map((p,i)=>`<div class="card" style="margin-top:10px"><b>${esc(p.name)}</b><p class="sub">${esc(p.desc||"No description")}</p><button class="secondary" onclick="removeProject(${i})">Delete</button></div>`).join("")||'<p class="sub">තවම projects නැහැ.</p>';
+document.getElementById("taskList").innerHTML=tasks.map((t,i)=>`<div class="task"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})"><div style="flex:1"><b style="${t.done?"text-decoration:line-through;opacity:.55":""}">${esc(t.name)}</b><div class="sub">${esc(t.dept)} • ${esc(t.priority)}</div></div><button class="secondary" onclick="removeTask(${i})">×</button></div>`).join("")||'<span class="sub">තවම tasks නැහැ.</span>'}
+function removeProject(i){projects.splice(i,1);save()}function removeTask(i){tasks.splice(i,1);save()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveNotes(){localStorage.setItem("avo_notes",document.getElementById("notesText").value);document.getElementById("saved").textContent="Saved"}
+document.getElementById("notesText").value=localStorage.getItem("avo_notes")||"";
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
